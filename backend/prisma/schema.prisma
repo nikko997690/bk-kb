@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  full_name    String
+  email        String   @unique
+  password_hash String
+  role         Role     @default(USER)
+  is_frozen    Boolean  @default(false)
+  created_at   DateTime @default(now())
+  last_login   DateTime?
+  profile      UserProfile?
+  accounts     Account[]
+  sessions     AuthSession[]
+}
+
+model UserProfile {
+  id      String @id @default(cuid())
+  user    User   @relation(fields: [userId], references: [id])
+  userId  String @unique
+  avatar  String?
+  bio     String?
+}
+
+model AuthSession {
+  id      String   @id @default(cuid())
+  user    User?    @relation(fields: [userId], references: [id])
+  userId  String?
+  jwt     String
+  ip      String
+  created_at DateTime @default(now())
+}
+
+model Account {
+  id        String  @id @default(cuid())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String
+  name      String
+  currency  String
+  created_at DateTime @default(now())
+  ledgerEntries LedgerEntry[]
+}
+
+model LedgerEntryGroup {
+  id        String @id @default(cuid())
+  reference String?
+  entries   LedgerEntry[]
+  created_at DateTime @default(now())
+}
+
+model LedgerEntry {
+  id        String @id @default(cuid())
+  account   Account @relation(fields: [accountId], references: [id])
+  accountId String
+  type      EntryType
+  amount    Float
+  currency  String
+  status    EntryStatus @default(PENDING)
+  group     LedgerEntryGroup @relation(fields: [groupId], references: [id])
+  groupId   String
+  created_at DateTime @default(now())
+}
+
+model Transaction {
+  id        String @id @default(cuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  type      TransactionType
+  amount    Float
+  currency  String
+  status    TransactionState @default(PENDING)
+  meta      Json?
+  created_at DateTime @default(now())
+}
+
+model TransactionStatusHistory {
+  id            String @id @default(cuid())
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  transactionId String
+  status        TransactionState
+  note          String?
+  created_at    DateTime @default(now())
+}
+
+model Card {
+  id        String @id @default(cuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  label     String
+  masked    String
+  network   String
+  expiry    String
+  is_frozen Boolean @default(false)
+  created_at DateTime @default(now())
+}
+
+model CardTransaction {
+  id        String @id @default(cuid())
+  card      Card   @relation(fields: [cardId], references: [id])
+  cardId    String
+  amount    Float
+  currency  String
+  created_at DateTime @default(now())
+}
+
+model Loan {
+  id        String @id @default(cuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  amount    Float
+  duration  Int
+  status    LoanStatus @default(APPLIED)
+  created_at DateTime @default(now())
+}
+
+model LoanPayment {
+  id      String @id @default(cuid())
+  loan    Loan   @relation(fields: [loanId], references: [id])
+  loanId  String
+  amount  Float
+  created_at DateTime @default(now())
+}
+
+model Asset {
+  id    String @id @default(cuid())
+  symbol String
+  name   String
+}
+
+model Portfolio {
+  id      String @id @default(cuid())
+  user    User   @relation(fields: [userId], references: [id])
+  userId  String
+}
+
+model Position {
+  id         String @id @default(cuid())
+  portfolio  Portfolio @relation(fields: [portfolioId], references: [id])
+  portfolioId String
+  assetId    String
+  quantity   Float
+}
+
+model PriceSnapshot {
+  id       String @id @default(cuid())
+  assetId  String
+  price    Float
+  created_at DateTime @default(now())
+}
+
+model SupportMessage {
+  id       String @id @default(cuid())
+  userId   String?
+  name     String?
+  email    String?
+  message  String
+  parent_id String?
+  is_resolved Boolean @default(false)
+  created_at DateTime @default(now())
+}
+
+model AdminLog {
+  id       String @id @default(cuid())
+  adminId  String
+  target_user_id String?
+  action   String
+  meta     Json?
+  created_at DateTime @default(now())
+}
+
+model CryptoAddress {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  currency  String
+  address   String
+  created_at DateTime @default(now())
+}
+
+model Withdrawal {
+  id           String   @id @default(cuid())
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String
+  amount       Float
+  currency     String
+  status       String   @default("pending")
+  requested_at DateTime @default(now())
+  processed_at DateTime?
+}
+
+model TransactionStatusHistory {
+  id            String @id @default(cuid())
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  transactionId String
+  status        TransactionState
+  changed_by_id String?
+  changed_by    User? @relation(fields: [changed_by_id], references: [id])
+  note          String?
+  created_at    DateTime @default(now())
+}
+
+enum Role { USER ADMIN }
+enum EntryType { DEBIT CREDIT }
+enum EntryStatus { PENDING PROCESSING CONFIRMED }
+enum TransactionType { DEPOSIT WITHDRAWAL TRANSFER ADMIN_CREDIT ADMIN_DEBIT LOAN_DISBURSEMENT CARD }
+enum TransactionState { PENDING PROCESSING COMPLETED FAILED }
+enum LoanStatus { APPLIED APPROVED REJECTED DISBURSED }

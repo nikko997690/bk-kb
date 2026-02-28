@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password_hash String
+  first_name    String
+  last_name     String
+  phone         String?
+  is_admin      Boolean   @default(false)
+  is_verified   Boolean   @default(false)
+  kyc_status    String    @default("pending")
+  created_at    DateTime  @default(now())
+  last_login    DateTime?
+  avatar_url    String?
+  onboarded     Boolean   @default(false)
+  accounts      Account[]
+  sessions      AuthSession[]
+  supportMessages SupportMessage[]
+  adminLogs     AdminLog[] @relation("adminLogsByAdmin")
+  targetLogs    AdminLog[] @relation("adminLogsByTarget")
+  verificationTokens EmailVerificationToken[]
+}
+
+model Account {
+  id             String   @id @default(uuid())
+  user           User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_id        String
+  account_type   String
+  balance        Decimal  @default(0.0)
+  currency       String
+  account_number String   @unique
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+}
+
+model Transaction {
+  id               String    @id @default(uuid())
+  user             User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_id          String
+  account          Account?  @relation(fields: [account_id], references: [id])
+  account_id       String?
+  transaction_type String
+  amount           Decimal
+  currency         String
+  status           String    @default("pending")
+  description      String?
+  recipient_info   Json?
+  payment_method   String?
+  bank_name        String?
+  metadata         Json?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @default(now())
+  completed_at     DateTime?
+}
+
+model SupportMessage {
+  id            String   @id @default(uuid())
+  user          User?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_id       String?
+  subject       String
+  message       String
+  is_from_admin Boolean  @default(false)
+  parent_id     String?
+  status        String   @default("open")
+  priority      String   @default("normal")
+  admin_notes   String?
+  created_at    DateTime @default(now())
+  resolved_at   DateTime?
+}
+
+model AuthSession {
+  id         String   @id @default(uuid())
+  user       User?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_id    String?
+  token      String   @unique
+  expires_at DateTime
+  ip_address String?
+  user_agent String?
+  created_at DateTime @default(now())
+}
+
+model AdminLog {
+  id            String   @id @default(uuid())
+  admin         User     @relation("adminLogsByAdmin", fields: [admin_id], references: [id])
+  admin_id      String
+  target_user   User?    @relation("adminLogsByTarget", fields: [target_user_id], references: [id])
+  target_user_id String?
+  action_type   String
+  details       Json?
+  created_at    DateTime @default(now())
+}
+
+// investment models
+model Asset {
+  id    String @id @default(uuid())
+  symbol String @unique
+  name   String
+}
+
+model Portfolio {
+  id      String @id @default(uuid())
+  user    User   @relation(fields: [userId], references: [id])
+  userId  String
+  positions Position[]
+}
+
+model Position {
+  id         String @id @default(uuid())
+  portfolio  Portfolio @relation(fields: [portfolioId], references: [id])
+  portfolioId String
+  assetId    String
+  quantity   Decimal
+}
+
+model PriceSnapshot {
+  id       String @id @default(uuid())
+  assetId  String
+  price    Decimal
+  created_at DateTime @default(now())
+}
+
+// loans
+model Loan {
+  id        String @id @default(uuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  amount    Decimal
+  purpose   String?
+  duration  Int
+  status    String @default("APPLIED")
+  created_at DateTime @default(now())
+  payments  LoanPayment[]
+}
+
+model LoanPayment {
+  id      String @id @default(uuid())
+  loan    Loan   @relation(fields: [loanId], references: [id])
+  loanId  String
+  amount  Decimal
+  created_at DateTime @default(now())
+}
+
+model CryptoAddress {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  currency  String
+  address   String
+  created_at DateTime @default(now())
+}
+
+model Withdrawal {
+  id           String   @id @default(uuid())
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String
+  amount       Decimal
+  currency     String
+  status       String   @default("pending")
+  requested_at DateTime @default(now())
+  processed_at DateTime?
+}
+
+model TransactionStatusHistory {
+  id             String       @id @default(uuid())
+  transaction    Transaction  @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
+  transaction_id String
+  status         String
+  changed_by     User?        @relation(fields: [changed_by_id], references: [id])
+  changed_by_id  String?
+  note           String?
+  created_at     DateTime     @default(now())
+}
+
+model Card {
+  id        String @id @default(uuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  label     String?
+  masked    String?
+  network   String?
+  expiry    String?
+  status    String @default("pending")
+  is_frozen Boolean @default(false)
+  spending_limit Decimal?
+  daily_limit Decimal?
+  created_at DateTime @default(now())
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  expiresAt DateTime
+}
+
+enum Role {
+  USER
+  ADMIN
+}

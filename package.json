@@ -1,0 +1,46 @@
+{
+  "name": "space-x-kb-bank",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "check": "node scripts/check_env.js && node scripts/check_prisma.js",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate",
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.0.0",
+    "@radix-ui/react-dropdown-menu": "^1.0.0",
+    "@radix-ui/react-icons": "^1.0.0",
+    "@radix-ui/react-slot": "^1.0.0",
+    "@tanstack/react-query": "^5.2.0",
+    "axios": "^1.4.0",
+    "bcrypt": "^5.1.1",
+    "chart.js": "^4.4.0",
+    "clsx": "^1.2.1",
+    "class-variance-authority": "^0.7.1",
+    "framer-motion": "^10.12.16",
+    "lucide-react": "^0.261.0",
+    "next": "14.0.0",
+    "next-auth": "^5.1.0",
+    "nodemailer": "^6.9.4",
+    "prisma": "^5.11.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "recharts": "^2.7.2",
+    "socket.io-client": "^4.7.1",
+    "tailwind-merge": "^1.16.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.1.6",
+    "uuid": "^9.0.0",
+    "zustand": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.0",
+    "@types/node": "^20.6.5",
+    "@types/react": "^18.2.21"
+  }
+}
