@@ -15,11 +15,11 @@ export default async function UserAnalytics({ searchParams }: { searchParams?: {
   });
   const loanCount = await prisma.loan.count({ where: { userId: user.id } });
 
-  const dep = depositTotal._sum.amount || 0;
-  const wit = withdrawTotal._sum.amount || 0;
+  const dep = Number(depositTotal._sum.amount || 0);
+  const wit = Number(withdrawTotal._sum.amount || 0);
   const maxVal = Math.max(dep, wit, 1);
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 space-y-6 text-black bg-white min-h-screen">
       <h1 className="text-2xl font-semibold">Your Analytics</h1>
       <div className="space-y-2">
         <div>Total Deposited: ${dep}</div>

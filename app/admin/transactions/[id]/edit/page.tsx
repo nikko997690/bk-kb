@@ -1,11 +1,10 @@
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
 export default async function EditTransactionPage({ params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.isAdmin) redirect("/admin/login");
+  const session = await auth();
+  if (!(session?.user as any)?.isAdmin) redirect("/admin/login");
 
   const tx = await prisma.transaction.findUnique({ where: { id: params.id } });
   if (!tx) return <p>Not found</p>;
@@ -19,10 +18,11 @@ export default async function EditTransactionPage({ params }: { params: { id: st
       where: { id: params.id },
       data: { amount, status, description },
     });
+    redirect("/admin/transactions");
   }
 
   return (
-    <div className="p-8">
+    <div className="p-8 text-black bg-white min-h-screen">
       <h1 className="text-2xl font-semibold mb-4">Edit Transaction</h1>
       <form action={handle} className="space-y-4 max-w-md">
         <div>

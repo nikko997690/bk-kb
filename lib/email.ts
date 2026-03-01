@@ -32,3 +32,13 @@ export async function sendLoginNotification(to: string, ip: string, userAgent: s
   const text = `A login to your account was detected.\nIP: ${ip}\nAgent: ${userAgent}\nIf this wasn't you, contact support immediately.`;
   await sendEmail({ to, subject: 'New login to your account', text });
 }
+
+export async function sendAdminReplyNotification(to: string, message: string) {
+  const text = `You have a new support reply from Space X. KB Private Bank:\n\n${message}`;
+  await sendEmail({ to, subject: 'Support Ticket Update', text });
+}
+
+export async function sendTransactionNotification(to: string, status: string, amount: string, currency: string) {
+  const text = `Your transaction of ${amount} ${currency} has been updated to: ${status}.`;
+  await sendEmail({ to, subject: 'Transaction Update', text });
+}

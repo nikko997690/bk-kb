@@ -16,6 +16,7 @@ model User {
   phone         String?
   is_admin      Boolean   @default(false)
   is_verified   Boolean   @default(false)
+  is_frozen     Boolean   @default(false)
   kyc_status    String    @default("pending")
   created_at    DateTime  @default(now())
   last_login    DateTime?
@@ -27,6 +28,13 @@ model User {
   adminLogs     AdminLog[] @relation("adminLogsByAdmin")
   targetLogs    AdminLog[] @relation("adminLogsByTarget")
   verificationTokens EmailVerificationToken[]
+  loans         Loan[]
+  cards         Card[]
+  withdrawals   Withdrawal[]
+  cryptoAddresses CryptoAddress[]
+  transactions  Transaction[]
+  portfolios    Portfolio[]
+  transactionStatusHistory TransactionStatusHistory[]
 }
 
 model Account {
@@ -39,6 +47,7 @@ model Account {
   account_number String   @unique
   is_active      Boolean  @default(true)
   created_at     DateTime @default(now())
+  transactions   Transaction[]
 }
 
 model Transaction {
@@ -59,6 +68,7 @@ model Transaction {
   created_at       DateTime  @default(now())
   updated_at       DateTime  @default(now())
   completed_at     DateTime?
+  status_history   TransactionStatusHistory[]
 }
 
 model SupportMessage {
