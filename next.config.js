@@ -6,7 +6,6 @@ const nextConfig = {
     domains: ['localhost'],
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
   },
-  experimental: { serverActions: true },
   async headers() {
     return [
       {

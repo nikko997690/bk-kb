@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { hash } from "bcrypt";
+import { hash } from "bcryptjs";
 import { v4 as uuidv4 } from "uuid";
 import { sendEmail } from "@/lib/email";
 
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (!email || !password || !first_name || !last_name) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({ where: { email: (email as string).toLowerCase() } });
     if (existing) {
       return NextResponse.json({ error: "Email already in use" }, { status: 400 });
     }
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       data: {
         first_name,
         last_name,
-        email: email.toLowerCase(),
+        email: (email as string).toLowerCase(),
         password_hash: hashPw,
         is_verified: false,
       },

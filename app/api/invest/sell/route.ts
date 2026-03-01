@@ -10,19 +10,27 @@ export async function POST(req: Request) {
   // find portfolio
   let portfolio = await prisma.portfolio.findFirst({ where: { userId } });
   if (!portfolio) return NextResponse.json({ error: "no portfolio" }, { status: 400 });
-  const position = await prisma.position.findFirst({ where: { portfolioId: portfolio.id, assetId } });
+
+  const position = await prisma.position.findFirst({
+    where: { portfolioId: portfolio.id, assetId }
+  });
   if (!position) return NextResponse.json({ error: "no position" }, { status: 400 });
 
   const sellQty = parseFloat(quantity);
-  if (sellQty > parseFloat(position.quantity)) {
+  const currentQty = parseFloat(position.quantity.toString());
+
+  if (sellQty > currentQty) {
     return NextResponse.json({ error: "insufficient" }, { status: 400 });
   }
 
-  const newQty = parseFloat(position.quantity.toString()) - sellQty;
+  const newQty = currentQty - sellQty;
   if (newQty <= 0) {
     await prisma.position.delete({ where: { id: position.id } });
   } else {
-    await prisma.position.update({ where: { id: position.id }, data: { quantity: newQty } });
+    await prisma.position.update({
+      where: { id: position.id },
+      data: { quantity: newQty }
+    });
   }
 
   // credit user account with USD equivalent using fake price
@@ -30,7 +38,8 @@ export async function POST(req: Request) {
   if (assetId === "bitcoin") price = 50000;
   else if (assetId === "ethereum") price = 3000;
   const usdValue = sellQty * price;
-  const account = await prisma.account.findFirst({ where: { user_id: userId } });
+
+  const account = await prisma.account.findFirst({ where: { user_id: userId, currency: "USD" } });
   if (account) {
     await prisma.transaction.create({
       data: {
@@ -44,7 +53,10 @@ export async function POST(req: Request) {
         completed_at: new Date(),
       },
     });
-    await prisma.account.update({ where: { id: account.id }, data: { balance: { increment: usdValue } } });
+    await prisma.account.update({
+      where: { id: account.id },
+      data: { balance: { increment: usdValue } }
+    });
   }
 
   return NextResponse.json({ success: true });

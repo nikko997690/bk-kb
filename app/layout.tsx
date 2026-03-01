@@ -18,9 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           })()` }} />
       </head>
       <body className="bg-white dark:bg-gray-900 text-black dark:text-white">
-        {/* theme toggle globally */}
         <div className="fixed top-2 right-2 z-50">
-          {/* @ts-expect-error client component */}
           <ThemeToggle />
         </div>
         {children}

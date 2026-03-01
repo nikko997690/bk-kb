@@ -1,11 +1,10 @@
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
 export default async function AdminAnalyticsPage() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.isAdmin) redirect("/admin/login");
+  const session = await auth();
+  if (!(session?.user as any)?.isAdmin) redirect("/admin/login");
 
   const userCount = await prisma.user.count();
   const depositAgg = await prisma.transaction.aggregate({
@@ -19,11 +18,11 @@ export default async function AdminAnalyticsPage() {
   const loanCount = await prisma.loan.count();
   const cardCount = await prisma.card.count();
 
-  const dep = depositAgg._sum.amount || 0;
-  const wit = withdrawalAgg._sum.amount || 0;
+  const dep = Number(depositAgg._sum.amount || 0);
+  const wit = Number(withdrawalAgg._sum.amount || 0);
   const maxVal = Math.max(dep, wit, 1);
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 space-y-6 text-black bg-white min-h-screen">
       <h1 className="text-2xl font-semibold">Platform Analytics</h1>
       <div className="space-y-2">
         <div>Total Users: {userCount}</div>

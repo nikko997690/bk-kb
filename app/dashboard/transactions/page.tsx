@@ -10,14 +10,14 @@ export default async function TransactionsPage({ searchParams }: { searchParams?
   });
 
   return (
-    <div className="p-8">
+    <div className="p-8 text-black bg-white min-h-screen">
       <h1 className="text-2xl font-semibold mb-4">Transaction History</h1>
       {txs.length === 0 ? (
         <p>No transactions yet.</p>
       ) : (
         <table className="w-full table-auto border-collapse">
           <thead>
-            <tr className="bg-gray-200">
+            <tr className="bg-gray-200 text-left">
               <th className="p-2">Type</th>
               <th className="p-2">Amount</th>
               <th className="p-2">Currency</th>
@@ -29,7 +29,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams?
             {txs.map((t) => (
               <tr key={t.id} className="border-b">
                 <td className="p-2">{t.transaction_type}</td>
-                <td className="p-2">{t.amount}</td>
+                <td className="p-2">{t.amount.toString()}</td>
                 <td className="p-2">{t.currency}</td>
                 <td className="p-2">{t.status}</td>
                 <td className="p-2">{new Date(t.created_at).toLocaleString()}</td>
